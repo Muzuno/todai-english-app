@@ -1,0 +1,6 @@
+{
+  "appId": "com.todai.englishstudio",
+  "appName": "Todai English",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
