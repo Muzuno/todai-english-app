@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Todai English</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #111827;
+      --accent-soft: #f3f4f6;
+      --green: #059669;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 11px; padding: 4px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--text); font-weight: 500;
+      border: none; cursor: pointer;
+    }
+    main { max-width: 560px; margin: 0 auto; padding: 16px; }
+    .tabs-stage {
+      display: flex; gap: 6px; margin-bottom: 16px;
+      background: var(--accent-soft); padding: 4px; border-radius: 10px;
+    }
+    .stage-btn {
+      flex: 1; border: none; background: transparent; padding: 7px 6px;
+      font-size: 12px; font-weight: 500; color: var(--muted); border-radius: 7px; cursor: pointer;
+    }
+    .stage-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 14px;
+    }
+    .word-title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 4px; }
+    .phonetic { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .meaning { font-size: 15px; font-weight: 500; margin-bottom: 12px; }
+    .sentence-box {
+      background: var(--bg); padding: 12px; border-radius: 10px;
+      font-size: 14px; line-height: 1.55; margin-bottom: 14px;
+    }
+    .sentence-cn { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-danger { color: var(--red); }
+    .btn-success { color: var(--green); }
+    input[type="text"] {
+      width: 100%; padding: 11px 14px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; outline: none; background: var(--card); margin-bottom: 12px;
+    }
+    .option-btn {
+      display: block; width: 100%; text-align: left; padding: 11px 14px;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+      margin-bottom: 8px; font-size: 14px; cursor: pointer;
+    }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 0 14px;
+    }
+    .nav-item {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-item.active { color: var(--text); font-weight: 600; }
+    .hidden { display: none; }
+    .hint-box {
+      font-size: 12px; color: var(--muted); line-height: 1.6;
+      background: var(--bg); border-radius: 10px; padding: 12px; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Todai English</h1>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="badge" onclick="toggleAccent()" id="accentBtn">US 美音</button>
+      <button class="badge" onclick="toggleRate()" id="rateBtn">1.0x</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-learn">
+      <div class="tabs-stage">
+        <button class="stage-btn active" onclick="setStage('cet4', this)">CET-4 核心</button>
+        <button class="stage-btn" onclick="setStage('cet6', this)">CET-6 进阶</button>
+        <button class="stage-btn" onclick="setStage('todai', this)">TOEFL / 东大修士</button>
+      </div>
+      <div class="card" id="wordCard"></div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">快速自测（答错自动入错题集）</div>
+        <div id="quizBox"></div>
+      </div>
+    </section>
+
+    <section id="view-dict" class="hidden">
+      <input type="text" id="searchInput" placeholder="输入英文单词或中文释义查询..." oninput="renderDict()" />
+      <div id="dictResults"></div>
+    </section>
+
+    <section id="view-saved" class="hidden">
+      <div class="tabs-stage">
+        <button class="stage-btn active" onclick="setSavedTab('fav', this)">收藏夹</button>
+        <button class="stage-btn" onclick="setSavedTab('err', this)">错题本</button>
+      </div>
+      <div id="savedList"></div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-item active" onclick="switchView('learn', this)"><span>学习</span></button>
+    <button class="nav-item" onclick="switchView('dict', this)"><span>词典</span></button>
+    <button class="nav-item" onclick="switchView('saved', this)"><span>本子</span></button>
+  </nav>
+
+  <script>
+    const DB = [
+      { id: 1, stage: 'cet4', word: 'crucial', ipa: '/ˈkruːʃl/', pos: 'adj.', mean: '至关重要的，关键性的', en: 'Accurate time management is crucial for passing CET-4.', cn: '精准的时间管理对于通过四级考试至关重要。' },
+      { id: 2, stage: 'cet4', word: 'sustain', ipa: '/səˈsteɪn/', pos: 'v.', mean: '维持，保持；承受', en: 'Daily reading habits sustain long-term vocabulary growth.', cn: '每日阅读习惯能够维持长期的词汇增长。' },
+      { id: 3, stage: 'cet4', word: 'abundant', ipa: '/əˈbʌndənt/', pos: 'adj.', mean: '丰富的，充裕的', en: 'The harbor provides abundant resources for marine research.', cn: '该港口为海洋研究提供了丰富的资源。' },
+      { id: 4, stage: 'cet6', word: 'deteriorate', ipa: '/dɪˈtɪəriəreɪt/', pos: 'v.', mean: '恶化，变坏', en: 'Hull performance can deteriorate rapidly without anti-fouling coatings.', cn: '如果没有防污涂层，船体性能可能会迅速恶化。' },
+      { id: 5, stage: 'cet6', word: 'ambiguous', ipa: '/æmˈbɪɡjuəs/', pos: 'adj.', mean: '模棱两可的，含糊不清的', en: 'The experimental conclusion remained somewhat ambiguous.', cn: '该实验结论仍然有些模棱两可。' },
+      { id: 6, stage: 'todai', word: 'hydrodynamics', ipa: '/ˌhaɪdrəʊdaɪˈnæmɪks/', pos: 'n.', mean: '流体动力学', en: 'Computational hydrodynamics plays a central role in modern naval architecture.', cn: '计算流体动力学在现代船舶与海洋工程中起着核心作用。' },
+      { id: 7, stage: 'todai', word: 'methodology', ipa: '/ˌmeθəˈdɒlədʒi/', pos: 'n.', mean: '方法论，研究方法', en: 'Your research proposal for the University of Tokyo must clearly define its methodology.', cn: '你提交给东京大学的研究计划书必须明确界定其研究方法。' },
+      { id: 8, stage: 'todai', word: 'paradigm', ipa: '/ˈpærədaɪm/', pos: 'n.', mean: '范式，典范', en: 'Autonomous vessels represent a paradigm shift in maritime engineering.', cn: '自主航行船舶代表了海洋工程领域的一次范式转变。' }
+    ];
+
+    let state = {
+      stage: 'cet4',
+      idx: 0,
+      accent: 'en-US',
+      rate: 1.0,
+      savedTab: 'fav',
+      favs: JSON.parse(localStorage.getItem('todai_favs') || '[]'),
+      errs: JSON.parse(localStorage.getItem('todai_errs') || '[]')
+    };
+
+    function saveState() {
+      localStorage.setItem('todai_favs', JSON.stringify(state.favs));
+      localStorage.setItem('todai_errs', JSON.stringify(state.errs));
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return alert('当前设备浏览器不支持语音合成');
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = state.accent;
+      u.rate = state.rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function toggleAccent() {
+      state.accent = state.accent === 'en-US' ? 'en-GB' : 'en-US';
+      document.getElementById('accentBtn').textContent = state.accent === 'en-US' ? 'US 美音' : 'UK 英音';
+    }
+
+    function toggleRate() {
+      state.rate = state.rate === 1.0 ? 0.8 : 1.0;
+      document.getElementById('rateBtn').textContent = state.rate.toFixed(1) + 'x';
+    }
+
+    function setStage(stage, btn) {
+      state.stage = stage;
+      state.idx = 0;
+      document.querySelectorAll('#view-learn .stage-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderLearn();
+    }
+
+    function toggleFav(id) {
+      if (state.favs.includes(id)) state.favs = state.favs.filter(x => x !== id);
+      else state.favs.push(id);
+      saveState();
+      renderLearn();
+      renderDict();
+      renderSaved();
+    }
+
+    function renderLearn() {
+      const list = DB.filter(w => w.stage === state.stage);
+      const item = list[state.idx % list.length];
+      const isFav = state.favs.includes(item.id);
+      document.getElementById('wordCard').innerHTML = `
+        <div class="word-title">${item.word}</div>
+        <div class="phonetic">${item.ipa} · ${item.pos}</div>
+        <div class="meaning">${item.mean}</div>
+        <div class="sentence-box">
+          <div>${item.en}</div>
+          <div class="sentence-cn">${item.cn}</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="speak('${item.word}')">读单词</button>
+          <button class="btn" onclick="speak(\`${item.en.replace(/'/g, "\\'")}\`)">读例句</button>
+          <button class="btn" onclick="toggleFav(${item.id})">${isFav ? '已收藏' : '收藏'}</button>
+          <button class="btn btn-primary" onclick="state.idx++; renderLearn();">下一个</button>
+        </div>
+      `;
+      renderQuiz(item);
+    }
+
+    function renderQuiz(target) {
+      const distractors = DB.filter(w => w.id !== target.id).slice(0, 2);
+      const opts = [target, ...distractors].sort(() => Math.random() - 0.5);
+      document.getElementById('quizBox').innerHTML = `
+        <div style="font-size:14px;margin-bottom:10px;">选择 <b>${target.word}</b> 的正确释义：</div>
+        ${opts.map(o => `<button class="option-btn" onclick="checkQuiz(${target.id}, ${o.id}, this)">${o.mean}</button>`).join('')}
+      `;
+    }
+
+    function checkQuiz(targetId, chosenId, btn) {
+      if (targetId === chosenId) {
+        btn.style.borderColor = '#059669';
+        btn.style.color = '#059669';
+      } else {
+        btn.style.borderColor = '#dc2626';
+        btn.style.color = '#dc2626';
+        if (!state.errs.includes(targetId)) {
+          state.errs.push(targetId);
+          saveState();
+        }
+      }
+    }
+
+    function renderDict() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const res = DB.filter(w => !q || w.word.toLowerCase().includes(q) || w.mean.includes(q));
+      document.getElementById('dictResults').innerHTML = res.map(w => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><b>${w.word}</b> <span style="color:var(--muted);font-size:12px;">${w.ipa}</span></div>
+            <div class="btn-row">
+              <button class="btn" onclick="speak('${w.word}')">发音</button>
+              <button class="btn" onclick="toggleFav(${w.id})">${state.favs.includes(w.id) ? '已藏' : '收藏'}</button>
+            </div>
+          </div>
+          <div style="font-size:14px;margin-top:6px;">${w.mean}</div>
+        </div>
+      `).join('');
+    }
+
+    function setSavedTab(tab, btn) {
+      state.savedTab = tab;
+      document.querySelectorAll('#view-saved .stage-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSaved();
+    }
+
+    function removeErr(id) {
+      state.errs = state.errs.filter(x => x !== id);
+      saveState();
+      renderSaved();
+    }
+
+    function renderSaved() {
+      const ids = state.savedTab === 'fav' ? state.favs : state.errs;
+      const items = DB.filter(w => ids.includes(w.id));
+      document.getElementById('savedList').innerHTML = items.length ? items.map(w => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b>${w.word}</b>
+            <div class="btn-row">
+              <button class="btn" onclick="speak('${w.word}')">发音</button>
+              ${state.savedTab === 'err' ? `<button class="btn btn-success" onclick="removeErr(${w.id})">已掌握</button>` : `<button class="btn btn-danger" onclick="toggleFav(${w.id})">移除</button>`}
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--muted);margin-top:6px;">${w.mean}</div>
+        </div>
+      `).join('') : '<div style="text-align:center;color:var(--muted);padding:32px 0;font-size:13px;">暂无记录</div>';
+    }
+
+    function switchView(name, btn) {
+      ['learn', 'dict', 'saved'].forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+      document.getElementById('view-' + name).classList.remove('hidden');
+      document.querySelectorAll('nav .nav-item').forEach(n => n.classList.remove('active'));
+      btn.classList.add('active');
+      if (name === 'dict') renderDict();
+      if (name === 'saved') renderSaved();
+    }
+
+    renderLearn();
+  </script>
+</body>
+</html>
